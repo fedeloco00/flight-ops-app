@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight planning tools</title>
+<style>
+  :root{
+    --night:#0b1020; --navy:#141d33; --panel:#161f38; --panel2:#1b2746;
+    --line:#26324f; --day:#3f7cb6; --cyan:#7fd6ff; --green:#36d96b;
+    --amber:#ffd21a; --red:#ff5b50; --ink:#e8eefc; --mut:#8a98b6;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--night); color:var(--ink); font-family:var(--sans);
+    line-height:1.5; -webkit-text-size-adjust:100%;
+    padding:clamp(20px,5vw,56px);
+    display:flex; justify-content:center;
+  }
+  .wrap{width:100%; max-width:880px}
+
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--cyan); margin:0 0 14px;
+  }
+  h1{
+    font-size:clamp(30px,6vw,46px); line-height:1.05; margin:0 0 10px;
+    font-weight:680; letter-spacing:-.015em;
+  }
+  .sub{margin:0 0 26px; color:var(--mut); max-width:50ch; font-size:15px}
+
+  /* --- signature: a miniature of the cross-section the brief draws --- */
+  .hero{
+    border:1px solid var(--line); border-radius:14px; overflow:hidden;
+    margin:0 0 30px; background:var(--navy);
+  }
+  .hero svg{display:block; width:100%; height:auto}
+  .profile{fill:none; stroke:var(--green); stroke-width:3;
+    stroke-linejoin:round; stroke-linecap:round}
+
+  /* --- tool cards --- */
+  .cards{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media (max-width:620px){ .cards{grid-template-columns:1fr} }
+
+  .card{
+    display:block; text-decoration:none; color:inherit;
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:14px; padding:22px 22px 20px; position:relative;
+    transition:border-color .18s ease, background .18s ease, transform .18s ease;
+  }
+  .card:hover,.card:focus-visible{
+    background:var(--panel2); transform:translateY(-2px);
+    outline:none;
+  }
+  .card--brief:hover,.card--brief:focus-visible{border-color:var(--green)}
+  .card--calc:hover,.card--calc:focus-visible{border-color:var(--cyan)}
+  .card--global:hover,.card--global:focus-visible{border-color:var(--amber)}
+  .card:focus-visible{box-shadow:0 0 0 2px var(--night),0 0 0 4px var(--cyan)}
+
+  .tag{
+    font-family:var(--mono); font-size:11px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--mut); margin:0 0 12px;
+  }
+  .card--brief .tag{color:var(--green)}
+  .card--calc .tag{color:var(--cyan)}
+  .card--global .tag{color:var(--amber)}
+  .card--global{grid-column:1 / -1}
+  .card h2{font-size:20px; margin:0 0 8px; font-weight:640; letter-spacing:-.01em}
+  .card p{margin:0 0 18px; color:var(--mut); font-size:14px}
+  .card code{font-family:var(--mono); font-size:.9em; color:var(--ink);
+    background:#0e1730; border:1px solid var(--line); border-radius:4px; padding:1px 5px}
+  .cue{font-family:var(--mono); font-size:13px; color:var(--ink)}
+  .cue span{transition:margin-left .18s ease}
+  .card:hover .cue span,.card:focus-visible .cue span{margin-left:5px}
+
+  footer{
+    margin-top:30px; padding-top:16px; border-top:1px solid var(--line);
+    color:var(--mut); font-size:12px; font-family:var(--mono);
+    letter-spacing:.02em;
+  }
+
+  /* motion only when welcome */
+  @media (prefers-reduced-motion:no-preference){
+    .profile{stroke-dasharray:1; stroke-dashoffset:1; animation:draw 1.2s ease .15s forwards}
+    .card{opacity:0; transform:translateY(8px); animation:rise .5s ease forwards}
+    .card--brief{animation-delay:.28s}
+    .card--calc{animation-delay:.40s}
+    .card--global{animation-delay:.52s}
+    @keyframes draw{to{stroke-dashoffset:0}}
+    @keyframes rise{to{opacity:1; transform:translateY(0)}}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Flight ops &middot; Internal</p>
+  <h1>Flight planning tools</h1>
+  <p class="sub">Phenom 300 / 300E route weather and cruise performance, plus a generic global cross-section. All times UTC.</p>
+
+  <div class="hero" aria-hidden="true">
+    <svg viewBox="0 0 1200 210" xmlns="http://www.w3.org/2000/svg" role="img">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0"   stop-color="#3f7cb6"/>
+          <stop offset="0.55" stop-color="#2b4a73"/>
+          <stop offset="1"   stop-color="#0c1322"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="210" fill="url(#sky)"/>
+      <!-- altitude gridlines -->
+      <g stroke="#ffffff" stroke-width="1" opacity="0.07">
+        <line x1="0" y1="40"  x2="1200" y2="40"/>
+        <line x1="0" y1="75"  x2="1200" y2="75"/>
+        <line x1="0" y1="110" x2="1200" y2="110"/>
+        <line x1="0" y1="145" x2="1200" y2="145"/>
+        <line x1="0" y1="180" x2="1200" y2="180"/>
+      </g>
+      <!-- tropopause (amber) and freezing level (red), echoing the chart -->
+      <line x1="0" y1="50" x2="1200" y2="50" stroke="#ffd21a" stroke-width="2"
+            stroke-dasharray="9 6" opacity="0.55"/>
+      <path d="M0,168 C300,162 560,150 1200,158" fill="none" stroke="#ff5b50"
+            stroke-width="2" stroke-dasharray="9 6" opacity="0.55"/>
+      <!-- climb / cruise / descent profile -->
+      <path class="profile" pathLength="1" d="M40,182 L235,58 L965,58 L1162,184"
+            fill="none" stroke="#36d96b" stroke-width="3"
+            stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="235" cy="58" r="3.4" fill="#36d96b"/>
+      <circle cx="965" cy="58" r="3.4" fill="#36d96b"/>
+    </svg>
+  </div>
+
+  <div class="cards">
+    <a class="card card--brief" href="brief.html">
+      <p class="tag">Phenom Ops</p>
+      <h2>Route brief</h2>
+      <p>Pick a route once &mdash; get the vertical cross-section along track, your route on
+         the official WAFC London SIGWX chart, and Wind/Temp at FL340&thinsp;/&thinsp;390&thinsp;/&thinsp;450.
+         Winds, ISA, turbulence, temps, ETE and trip fuel.</p>
+      <p class="cue">Open brief <span>&rarr;</span></p>
+    </a>
+    <a class="card card--calc" href="cruise_calc.html">
+      <p class="tag">Phenom Performance</p>
+      <h2>Mach / cruise calculator</h2>
+      <p>TAS, fuel flow and specific range from the P300 / P300E cruise tables
+         for a chosen level, ISA deviation and weight.</p>
+      <p class="cue">Open calculator <span>&rarr;</span></p>
+    </a>
+    <a class="card card--global" href="global.html">
+      <p class="tag">Global ops</p>
+      <h2>Global cross-section</h2>
+      <p>Any great-circle route, anywhere &mdash; enter shorthand oceanic fixes like
+         <code>52N20W</code> straight through. Vertical cross-section along track with winds, ISA,
+         OAT, Mach, GS and Ellrod CAT shading, plus a Wind/Temp corridor chart (&plusmn;100&nbsp;NM).
+         LR&nbsp;Aircraft; selectable cruise Mach (M.82 default), editable climb/descent TAS, time and fuel.
+         Always Open-Meteo GFS. No SIGWX.</p>
+      <p class="cue">Open planner <span>&rarr;</span></p>
+    </a>
+  </div>
+
+  <footer>
+    Internal use. Winds &amp; Wind/Temp: Open-Meteo GFS &middot; SIGWX: WAFC London via vedur.is (route overlay only) &middot; turbulence is the Ellrod TI diagnostic, not EDR.
+  </footer>
+</div>
+</body>
+</html>

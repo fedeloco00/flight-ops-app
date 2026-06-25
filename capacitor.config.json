@@ -1,0 +1,11 @@
+{
+  "appId": "com.comms5b2.flightops",
+  "appName": "Flight Ops",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
